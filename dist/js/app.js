@@ -402,7 +402,17 @@ function remove(i) { if (codes[i] === anchor) {
         raw = String(Number(v.toFixed(10)));
 } codes.splice(i, 1); render(); scheduleHistory(); }
 $('swap').onclick = () => { [codes[0], codes[1]] = [codes[1], codes[0]]; render(); scheduleHistory(); };
-function openPicker(i) { pickIndex = i; $('pickerTitle').textContent = i === null ? 'Add currency' : 'Select currency'; $('search').value = ''; showOptions(); $('picker').showModal(); $('search').focus(); }
+function sizePicker() {
+    const viewport = window.visualViewport, picker = $('picker');
+    if (!picker.open || !viewport) return;
+    const height = Math.min(540, viewport.height * 0.8);
+    picker.style.height = height + 'px';
+    picker.style.setProperty('--picker-top', (viewport.offsetTop + (viewport.height - height) / 2) + 'px');
+    picker.style.setProperty('--picker-bottom', 'auto');
+}
+window.visualViewport?.addEventListener('resize', sizePicker);
+window.visualViewport?.addEventListener('scroll', sizePicker);
+function openPicker(i) { pickIndex = i; $('pickerTitle').textContent = i === null ? 'Add currency' : 'Select currency'; $('search').value = ''; showOptions(); $('picker').showModal(); sizePicker(); $('search').focus(); }
 function showOptions() {
     const q = $('search').value.trim().toLowerCase(), list = allCodes().filter(c => !q || `${c} ${name(c)}`.toLowerCase().includes(q));
     const options = $('options');
